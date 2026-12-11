@@ -1,0 +1,180 @@
+\documentclass{beamer}
+\usepackage{multicol}
+\usetheme{Copenhagen}
+
+\title{CSC 5201 Microservices}
+\author{Liam Otten}
+\date{\today}
+\subtitle{Apache Kafka}
+
+
+% Overview.  What is the tool?  What does it do?
+% Use Cases.  Where is it used?  Where is it used in microservices?
+% Implementation.  What is its basic architecture?  How does it work?
+% Use.  How do you use it?
+  % Demonstration.  Show one or more sample services using the tool
+% Evaluation.  Is it useful?
+
+\begin{document}
+
+\frame{\titlepage}
+
+\section{Overview and Use Cases}
+\subsection{Overview}
+
+\begin{frame}{Overview}
+\begin{itemize}
+    \item Apache Kafka is an event streaming platform
+    \item Clients can
+    \begin{itemize}
+        \item Write Events
+        \item Read (subscribe to) topics
+        \item \emph{Process event streams}
+    \end{itemize}
+\end{itemize}
+\end{frame}
+\begin{frame}{Kafka Servers}
+Run as a cluster of servers
+\begin{itemize}
+    \item Storage layer - Brokers
+    \begin{itemize}
+        \item Provide long-term and high volume storage of events
+        \item Append-only commit log
+        \begin{itemize}
+            \item Consumers can read past events without deleting them
+
+            \item Optimized for sequential reads
+        \end{itemize}
+    \end{itemize}
+    \item Kafka Connect
+    \begin{itemize}
+
+        \item Stream data between Kafka and external data systems (I.E. pull entire databases into Kafka events)
+        \item Collect metrics from applications into Kafka topics
+
+    \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\subsection{Use Cases}
+
+\begin{frame}{Use Cases - Communication}
+\begin{itemize}
+    \item Replacement for traditional message broker
+    \begin{itemize}
+        \item Decouples processing from data producers
+        \item Buffers unprocessed messages (asynchronous communication)
+
+        \item More robust throughput, partitioning, replication
+    \end{itemize}
+    \item Website Activity Tracking
+    \begin{itemize}
+        \item Original use-case for Kafka
+        \item High volume of data, many subscribers and use-cases of the data 
+    \end{itemize}
+
+\end{itemize}
+\end{frame}
+\begin{frame}{Use Cases - Metadata}
+\begin{itemize}
+    \item Log aggregation
+    \begin{itemize}
+
+        \item Log files are aggregated as event streams
+        \item Alternative to dedicated aggregation solution
+    \end{itemize}
+
+    \item Stream Processing
+
+    \item Event Sourcing (design pattern, application state is stored as events)
+    \item Commit log
+\end{itemize}
+\end{frame}
+
+\section{Implementation}
+
+\subsection{Architecture}
+\begin{frame}{Design Requirements}
+Kafka is built for large companies
+\begin{itemize}
+    \item High-throughput to support high volume event streams such as log aggregation 
+    \item Support large data backlogs
+    \item Low-latency delivery
+    \item Partition Tolerance
+        \item Configurable Availability vs Consistency preference
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Example Kafka Architecture}
+
+\begin{multicols}{2}
+\begin{itemize}
+    \item Controllers (KRaft) manage cluster metadata
+    \begin{itemize}
+        \item Elect a leader when necessary. 
+    \end{itemize}
+    \item Producers publish messages to topics
+    \item Brokers store events on their filesystem
+    \item Brokers replicate data across partitions
+    \item Consumers poll for new events at their own pace
+    \begin{itemize}
+        \item Enables batching of data
+        \item Requires tuning for low latency/responsiveness
+    \end{itemize}
+\end{itemize}
+
+\columnbreak
+\begin{figure}
+        \centering
+        \includegraphics[width=1\linewidth]{apache_kafka_architecture.png}
+
+        \caption{https://www.geeksforgeeks.org/apache-kafka/kafka-architecture/}
+    \end{figure}
+\end{multicols}
+\end{frame}
+    
+\subsection{Demonstration}
+
+\begin{frame}{Demonstration}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{demo.png}
+\end{figure}
+
+\end{frame}
+
+\section{Evaluation} % is it useful?
+
+\begin{frame}{Wins}
+\begin{itemize}
+    \item High throughput
+    \item Low Latency
+
+    \item Horizontal Scalability
+    \item Event Replayability
+    \item Highly versatile, large ecosystem support
+    \item "smart endpoints and dumb pipes"
+\end{itemize}
+\end{frame}
+\begin{frame}{Tradeoffs}
+\begin{itemize}
+    \item Complexity
+    \begin{itemize}
+        \item Tuning of brokers, partitions, policies, consumer groups, etc
+        \item Storage and compute requirements are steep
+    \end{itemize}
+    \item Not built for unreliable edge networks or real-time systems
+\end{itemize}
+\end{frame}
+\begin{frame}{Questions?}
+References:  
+  
+
+https://kafka.apache.org/documentation
+https://www.geeksforgeeks.org/apache-kafka/apache-kafka/
+
+\end{frame}
+
+\end{document}
+
